@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Email Log Guru — Complete WordPress Email Intelligence</title>
+<style>
+/* ─── Reset ─────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: #f6f8ff;
+  color: #0f172a;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ─── Variables ──────────────────────────────────────────────────────────── */
+:root {
+  --p:      #6366f1;
+  --p-d:    #4f46e5;
+  --p-dd:   #3730a3;
+  --p-l:    #eef2ff;
+  --p-ll:   #f5f3ff;
+  --sec:    #8b5cf6;
+  --sky:    #0ea5e9;
+  --grn:    #10b981;
+  --red:    #ef4444;
+  --amb:    #f59e0b;
+
+  --bg:     #f6f8ff;
+  --bg2:    #ffffff;
+  --sur:    #ffffff;
+  --brd:    #e2e8f0;
+  --brd-l:  #f0f4f8;
+
+  --tx:     #0f172a;
+  --tx2:    #334155;
+  --mu:     #64748b;
+  --mu-l:   #94a3b8;
+
+  --sh-s:   0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+  --sh:     0 4px 16px rgba(15,23,42,.06), 0 2px 6px rgba(15,23,42,.04);
+  --sh-l:   0 20px 60px rgba(15,23,42,.09), 0 8px 24px rgba(15,23,42,.05);
+  --sh-p:   0 8px 24px rgba(99,102,241,.28);
+  --r:      12px;
+  --r-l:    20px;
+}
+
+/* ─── Animations ─────────────────────────────────────────────────────────── */
+@keyframes fadeUp   { from { opacity:0; transform:translateY(32px); } to { opacity:1; transform:none; } }
+@keyframes fadeIn   { from { opacity:0; }                             to { opacity:1; } }
+@keyframes floatY   { 0%,100% { transform:translateY(0); }  50% { transform:translateY(-12px); } }
+@keyframes spinSlow { from { transform:rotate(0deg); }       to   { transform:rotate(360deg); } }
+@keyframes pulseRing {
+  0%   { transform:scale(.9); opacity:.6; }
+  100% { transform:scale(1.5); opacity:0; }
+}
+@keyframes gradMove {
+  0%,100% { background-position:0% 50%; }
+  50%      { background-position:100% 50%; }
+}
+@keyframes countUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+/* hero entrance */
+.h-a  { opacity:0; animation:fadeUp .75s cubic-bezier(.16,1,.3,1) forwards; }
+.d-1  { animation-delay:.08s; }
+.d-2  { animation-delay:.2s; }
+.d-3  { animation-delay:.32s; }
+.d-4  { animation-delay:.44s; }
+.d-5  { animation-delay:.56s; }
+
+/* scroll reveal */
+.rev {
+  opacity:0;
+  transform:translateY(28px);
+  transition: opacity .65s cubic-bezier(.16,1,.3,1),
+              transform .65s cubic-bezier(.16,1,.3,1);
+}
+.rev.in { opacity:1; transform:none; }
+.rd-1 { transition-delay:.05s; }
+.rd-2 { transition-delay:.12s; }
+.rd-3 { transition-delay:.19s; }
+.rd-4 { transition-delay:.26s; }
+.rd-5 { transition-delay:.33s; }
+.rd-6 { transition-delay:.40s; }
+
+/* ─── Utilities ──────────────────────────────────────────────────────────── */
+.wrap  { max-width:1120px; margin:0 auto; padding:0 24px; }
+.tc    { text-align:center; }
+.sec   { padding:96px 0; }
+.sec-w { background:#fff; }
+
+.lede {
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:.7rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--p); background:var(--p-l); padding:5px 14px;
+  border-radius:99px; border:1px solid #c7d2fe; margin-bottom:18px;
+}
+
+.ttl {
+  font-size:clamp(1.75rem,4vw,2.6rem);
+  font-weight:800; letter-spacing:-.03em; line-height:1.15;
+  color:var(--tx); margin-bottom:14px;
+}
+.grd {
+  background:linear-gradient(135deg,var(--p),var(--sec));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.sub {
+  font-size:.98rem; color:var(--mu); max-width:520px;
+  margin:0 auto 52px; line-height:1.78;
+}
+
+/* ─── Navbar ─────────────────────────────────────────────────────────────── */
+nav {
+  position:sticky; top:0; z-index:200;
+  background:rgba(246,248,255,.88);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--brd);
+  transition:box-shadow .3s;
+}
+nav.nscr { box-shadow:var(--sh); }
+.nav-i {
+  display:flex; align-items:center; justify-content:space-between;
+  height:62px; gap:20px;
+}
+
+/* logo */
+.nav-logo {
+  display:flex; align-items:center; gap:10px;
+  text-decoration:none; flex-shrink:0;
+}
+.logo-mk {
+  width:36px; height:36px;
+  background:linear-gradient(135deg,var(--p),var(--sec));
+  border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:17px;
+  box-shadow:var(--sh-p);
+  position:relative;
+  overflow:hidden;
+  transition:transform .3s cubic-bezier(.16,1,.3,1);
+}
+.logo-mk::after {
+  content:'';
+  position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.25),transparent);
+  border-radius:inherit;
+}
+.nav-logo:hover .logo-mk { transform:rotate(-8deg) scale(1.08); }
+.logo-txt .l-name { font-weight:800; font-size:.93rem; color:var(--tx); display:block; line-height:1.1; }
+.logo-txt .l-by   { font-size:.65rem; color:var(--mu); font-weight:500; }
+
+/* nav links */
+.nav-ul {
+  display:flex; gap:2px; list-style:none;
+  position:absolute; left:50%; transform:translateX(-50%);
+}
+.nav-ul a {
+  display:block; padding:6px 14px;
+  border-radius:7px; font-size:.855rem; font-weight:500;
+  color:var(--mu); text-decoration:none;
+  transition:color .2s, background .2s;
+}
+.nav-ul a:hover { color:var(--tx); background:var(--bg); }
+
+/* nav right */
+.nav-r { display:flex; align-items:center; gap:10px; }
+.nav-badge {
+  font-size:.68rem; font-weight:700;
+  background:#d1fae5; color:#065f46;
+  padding:3px 10px; border-radius:99px;
+  border:1px solid #a7f3d0;
+}
+.btn-nav {
+  background:linear-gradient(135deg,var(--p),var(--sec));
+  color:#fff; padding:8px 18px;
+  border-radius:8px; font-size:.84rem; font-weight:700;
+  text-decoration:none; box-shadow:var(--sh-p);
+  transition:opacity .2s, transform .2s;
+  white-space:nowrap;
+}
+.btn-nav:hover { opacity:.87; transform:translateY(-1px); }
+
+/* hamburger */
+.hamburger {
+  display:none; flex-direction:column; gap:5px;
+  cursor:pointer; padding:6px; border:none; background:none;
+}
+.hamburger span {
+  width:22px; height:2px; background:var(--tx);
+  border-radius:99px; display:block;
+  transition:transform .3s, opacity .3s;
+}
+.hamburger.open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity:0; }
+.hamburger.open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+
+/* mobile drawer */
+.mob-menu {
+  display:none; border-top:1px solid var(--brd);
+  background:var(--sur); padding:8px 0 16px;
+}
+.mob-menu.open { display:block; }
+.mob-menu a {
+  display:block; padding:11px 24px;
+  font-size:.9rem; color:var(--tx2); text-decoration:none; font-weight:500;
+  transition:color .15s;
+}
+.mob-menu a:hover { color:var(--p); }
+.mob-menu .btn-nav {
+  display:block; margin:8px 24px 0;
+  text-align:center; border-radius:9px;
+}
+
+/* ─── Buttons ────────────────────────────────────────────────────────────── */
+.btn-p {
+  display:inline-flex; align-items:center; gap:6px;
+  background:linear-gradient(135deg,var(--p),var(--sec));
+  color:#fff; padding:11px 22px;
+  border-radius:9px; font-size:.88rem; font-weight:700;
+  text-decoration:none; box-shadow:var(--sh-p);
+  transition:opacity .2s, transform .2s, box-shadow .2s;
+}
+.btn-p:hover { opacity:.87; transform:translateY(-2px); box-shadow:0 12px 32px rgba(99,102,241,.38); }
+.btn-o {
+  display:inline-flex; align-items:center; gap:6px;
+  border:1.5px solid var(--brd); color:var(--tx2);
+  padding:10px 20px; border-radius:9px;
+  font-size:.88rem; font-weight:600; text-decoration:none;
+  background:var(--sur);
+  transition:border-color .2s, color .2s, box-shadow .2s;
+}
+.btn-o:hover { border-color:var(--p); color:var(--p); box-shadow:0 4px 14px rgba(99,102,241,.12); }
+
+/* ─── Hero ───────────────────────────────────────────────────────────────── */
+.hero {
+  position:relative; padding:110px 0 90px;
+  overflow:hidden;
+}
+/* dot-grid pattern */
+.hero::before {
+  content:'';
+  position:absolute; inset:0;
+  background-image:radial-gradient(circle,#6366f11a 1.5px,transparent 1.5px);
+  background-size:30px 30px;
+  pointer-events:none;
+}
+/* soft colour blobs */
+.blob {
+  position:absolute; border-radius:50%;
+  filter:blur(90px); pointer-events:none;
+}
+.b1 { width:640px;height:640px; background:#6366f1; opacity:.07; top:-260px; right:-160px; }
+.b2 { width:500px;height:500px; background:#8b5cf6; opacity:.06; bottom:-180px; left:-140px; }
+.b3 { width:300px;height:300px; background:#0ea5e9; opacity:.05; top:60px; left:8%; }
+
+.hero-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:64px; align-items:center; position:relative;
+}
+
+/* hero left */
+.hero-tag {
+  display:inline-flex; align-items:center; gap:8px;
+  background:#fff; border:1px solid var(--brd);
+  padding:6px 14px 6px 8px; border-radius:99px;
+  font-size:.76rem; font-weight:600; color:var(--tx2);
+  margin-bottom:22px; box-shadow:var(--sh-s);
+}
+.hero-tag-dot {
+  width:20px; height:20px; border-radius:50%;
+  background:linear-gradient(135deg,var(--p),var(--sec));
+  display:flex; align-items:center; justify-content:center;
+  font-size:.7rem; position:relative;
+}
+.hero-tag-dot::before {
+  content:''; position:absolute;
+  width:20px; height:20px; border-radius:50%;
+  background:linear-gradient(135deg,var(--p),var(--sec));
+  animation:pulseRing 2s ease-out infinite;
+}
+.hero h1 {
+  font-size:clamp(2.1rem,5vw,3.4rem);
+  font-weight:900; letter-spacing:-.04em;
+  line-height:1.1; color:var(--tx);
+  margin-bottom:22px;
+}
+.hero-desc {
+  font-size:.98rem; color:var(--mu);
+  line-height:1.82; max-width:480px; margin-bottom:32px;
+}
+.hero-btns { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+
+.hero-social {
+  display:flex; align-items:center; gap:16px;
+  margin-top:36px; padding-top:28px;
+  border-top:1px solid var(--brd);
+}
+.hs-item { display:flex; align-items:center; gap:7px; }
+.hs-icon-wrap { font-size:1rem; }
+.hs-text { font-size:.78rem; color:var(--mu); }
+.hs-text strong { color:var(--tx); }
+.hs-sep { width:1px; height:20px; background:var(--brd); }
+
+/* hero right — floating mockup */
+.hero-visual {
+  position:relative;
+  animation:floatY 5s ease-in-out infinite;
+}
+.hero-mock {
+  background:#fff; border:1px solid var(--brd);
+  border-radius:var(--r-l); box-shadow:var(--sh-l);
+  overflow:hidden;
+}
+.hm-bar {
+  background:#f8fafc; border-bottom:1px solid var(--brd);
+  padding:11px 16px;
+  display:flex; align-items:center; gap:6px;
+}
+.hmd { width:10px;height:10px; border-radius:50%; }
+.hmd-r { background:#fc635d; }
+.hmd-y { background:#fdbc40; }
+.hmd-g { background:#35cd4b; }
+.hm-url {
+  flex:1; margin-left:8px;
+  background:var(--brd-l); border:1px solid var(--brd);
+  border-radius:6px; padding:3px 10px;
+  font-size:.67rem; color:var(--mu);
+}
+.hm-head {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 16px 10px; border-bottom:1px solid var(--brd);
+}
+.hm-head-t { font-size:.78rem; font-weight:700; color:var(--tx); }
+.hm-head-b {
+  font-size:.68rem; font-weight:600;
+  background:var(--p-l); color:var(--p);
+  padding:4px 10px; border-radius:6px;
+  border:1px solid #c7d2fe;
+}
+.hm-cols {
+  display:grid; grid-template-columns:64px 1fr 1.6fr 60px;
+  gap:8px; padding:8px 16px;
+  font-size:.63rem; font-weight:700;
+  text-transform:uppercase; letter-spacing:.06em;
+  color:var(--mu-l); background:#fafbff;
+  border-bottom:1px solid var(--brd-l);
+}
+.hm-row {
+  display:grid; grid-template-columns:64px 1fr 1.6fr 60px;
+  gap:8px; padding:9px 16px;
+  border-bottom:1px solid var(--brd-l);
+  align-items:center; font-size:.72rem;
+  transition:background .15s;
+}
+.hm-row:last-child { border:none; }
+.hm-row:hover { background:#fafbff; }
+.hm-st {
+  font-size:.62rem; font-weight:700; text-transform:uppercase;
+  padding:2px 6px; border-radius:4px;
+}
+.st-s { background:#d1fae5; color:#065f46; }
+.st-f { background:#fee2e2; color:#991b1b; }
+.hm-to  { color:var(--p); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hm-sb  { color:var(--tx2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hm-tm  { color:var(--mu-l); font-size:.66rem; white-space:nowrap; }
+
+/* floating badges beside mockup */
+.fl-badge {
+  position:absolute;
+  background:#fff; border:1px solid var(--brd);
+  border-radius:12px; box-shadow:var(--sh-l);
+  padding:10px 14px;
+  display:flex; align-items:center; gap:9px;
+  font-size:.72rem;
+  animation:floatY 4s ease-in-out infinite;
+}
+.fl-badge:nth-child(2) { animation-delay:1.2s; }
+.fl-b-icon { font-size:1.2rem; }
+.fl-b-v { font-weight:800; font-size:.9rem; color:var(--tx); line-height:1; }
+.fl-b-l { font-size:.62rem; color:var(--mu); }
+.fb-tl { top:-22px; right:-24px; animation-delay:.6s; }
+.fb-bl { bottom:24px; left:-28px; animation-delay:1.8s; }
+
+/* ─── Stats strip ────────────────────────────────────────────────────────── */
+.stats-s {
+  background:#fff;
+  border-top:1px solid var(--brd);
+  border-bottom:1px solid var(--brd);
+  padding:0;
+}
+.stats-inner {
+  display:flex; justify-content:center;
+  flex-wrap:wrap;
+}
+.st-col {
+  text-align:center; padding:28px 40px;
+  position:relative;
+  transition:background .2s;
+}
+.st-col:hover { background:#fafbff; }
+.st-col::after {
+  content:''; position:absolute;
+  right:0; top:22%; height:56%;
+  width:1px; background:var(--brd);
+}
+.st-col:last-child::after { display:none; }
+.stn { font-size:2rem; font-weight:900; color:var(--p); letter-spacing:-.03em; }
+.stl {
+  font-size:.7rem; color:var(--mu); font-weight:500;
+  text-transform:uppercase; letter-spacing:.09em; margin-top:2px;
+}
+
+/* ─── Feature Cards ──────────────────────────────────────────────────────── */
+.feat-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+.fc {
+  background:#fff; border:1px solid var(--brd);
+  border-radius:var(--r); padding:26px;
+  box-shadow:var(--sh-s);
+  transition:transform .35s cubic-bezier(.16,1,.3,1),
+             box-shadow .35s, border-color .35s;
+  cursor:default; position:relative; overflow:hidden;
+}
+.fc::before {
+  content:''; position:absolute;
+  top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,var(--p),var(--sec));
+  transform:scaleX(0); transform-origin:left;
+  transition:transform .35s cubic-bezier(.16,1,.3,1);
+}
+.fc:hover { transform:translateY(-6px); box-shadow:var(--sh-l); border-color:#c7d2fe; }
+.fc:hover::before { transform:scaleX(1); }
+.fc:hover .fi-ic { transform:scale(1.12) rotate(-6deg); }
+.fi-ic {
+  width:44px; height:44px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:19px; margin-bottom:16px;
+  transition:transform .35s cubic-bezier(.16,1,.3,1);
+}
+.c-in { background:var(--p-l); }
+.c-vi { background:#f5f3ff; }
+.c-sk { background:#e0f2fe; }
+.c-gn { background:#d1fae5; }
+.c-am { background:#fef3c7; }
+.c-ro { background:#ffe4e6; }
+.c-te { background:#ccfbf1; }
+.c-fu { background:#fdf4ff; }
+.c-sl { background:#f1f5f9; }
+.c-cy { background:#ecfeff; }
+.c-li { background:#fefce8; }
+.c-or { background:#fff7ed; }
+.fc h3 { font-size:.92rem; font-weight:700; color:var(--tx); margin-bottom:7px; }
+.fc p  { font-size:.83rem; color:var(--mu); line-height:1.65; }
+
+/* ─── Big feature rows ───────────────────────────────────────────────────── */
+.bf { padding:96px 0; }
+.bf.alt { background:#fff; }
+.bf-g {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:72px; align-items:center;
+}
+.bf-g.rev .bf-c { order:2; }
+.bf-g.rev .bf-v { order:1; }
+.bf-c .lede { margin-bottom:14px; }
+.bf-t {
+  font-size:clamp(1.5rem,3.2vw,2.1rem);
+  font-weight:800; letter-spacing:-.03em;
+  color:var(--tx); margin-bottom:13px; line-height:1.2;
+}
+.bf-d { font-size:.93rem; color:var(--mu); line-height:1.8; margin-bottom:26px; }
+.chk { list-style:none; display:flex; flex-direction:column; gap:9px; }
+.chk li {
+  display:flex; align-items:flex-start; gap:9px;
+  font-size:.86rem; color:var(--tx2); line-height:1.5;
+}
+.ck { flex-shrink:0; width:18px; height:18px; border-radius:50%;
+  background:#d1fae5; color:#065f46; font-size:.58rem; font-weight:800;
+  display:flex; align-items:center; justify-content:center; margin-top:2px; }
+
+/* light panels */
+.pnl {
+  background:#fff; border:1px solid var(--brd);
+  border-radius:var(--r-l); box-shadow:var(--sh-l); overflow:hidden;
+}
+.pnl-bar {
+  background:#f8fafc; border-bottom:1px solid var(--brd);
+  padding:11px 16px;
+  display:flex; align-items:center; gap:6px;
+}
+.pdot { width:10px; height:10px; border-radius:50%; }
+.pd-r { background:#fc635d; }
+.pd-y { background:#fdbc40; }
+.pd-g { background:#35cd4b; }
+.pnl-lbl { font-size:.7rem; font-weight:600; color:var(--mu); margin-left:8px; }
+.pnl-bd { padding:16px; }
+
+/* log rows inside panel */
+.plr {
+  display:flex; align-items:center; gap:8px;
+  padding:9px 10px; border-radius:8px;
+  border:1px solid var(--brd-l); margin-bottom:6px;
+  font-size:.73rem; background:#fafbff;
+  transition:box-shadow .2s;
+}
+.plr:last-child { margin:0; }
+.plr:hover { box-shadow:var(--sh-s); }
+.plr-s { padding:2px 7px; border-radius:4px; font-size:.62rem; font-weight:700; text-transform:uppercase; flex-shrink:0; }
+.ps-s { background:#d1fae5; color:#065f46; }
+.ps-f { background:#fee2e2; color:#991b1b; }
+.plr-to { color:var(--p); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.plr-sb { color:var(--tx2); flex:2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.plr-t  { color:var(--mu-l); flex-shrink:0; }
+.plr-ic { color:var(--mu-l); font-size:.82rem; cursor:pointer; flex-shrink:0; }
+.plr-ic:hover { color:var(--p); }
+
+/* analytics panel */
+.an-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:12px; }
+.an-c {
+  background:var(--bg); border:1px solid var(--brd);
+  border-radius:8px; padding:11px 12px; text-align:center;
+}
+.an-v { font-size:1.35rem; font-weight:800; color:var(--tx); line-height:1; }
+.an-l { font-size:.62rem; color:var(--mu); text-transform:uppercase; letter-spacing:.07em; margin-top:2px; }
+.an-v.c-grn { color:var(--grn); }
+.an-v.c-red { color:var(--red); }
+.an-v.c-sky { color:var(--sky); }
+.an-v.c-p   { color:var(--p); }
+.ch-lbl { font-size:.62rem; color:var(--mu-l); text-transform:uppercase; letter-spacing:.07em; margin-bottom:6px; }
+.ch-bars { display:flex; align-items:flex-end; gap:5px; height:56px; }
+.cb { flex:1; border-radius:3px 3px 0 0; min-height:3px; }
+.ch-days { display:flex; gap:5px; margin-top:4px; }
+.ch-day { flex:1; font-size:.55rem; color:var(--mu-l); text-align:center; }
+
+/* alert panel */
+.al-card {
+  background:#fff7f7; border:1px solid #fecaca;
+  border-radius:9px; padding:13px; margin-bottom:10px;
+}
+.al-hd { font-size:.76rem; font-weight:700; color:#dc2626; margin-bottom:5px; }
+.al-bd { font-size:.7rem; color:var(--tx2); line-height:1.55; }
+.al-tbl { border:1px solid var(--brd); border-radius:8px; overflow:hidden; }
+.al-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:7px 12px; border-bottom:1px solid var(--brd-l);
+  font-size:.69rem;
+}
+.al-row:last-child { border:0; }
+.al-k { color:var(--mu); }
+.al-v { font-weight:600; color:var(--tx2); }
+.al-v.r { color:#dc2626; }
+.al-btn {
+  display:block; text-align:center; margin-top:10px;
+  background:#dc2626; color:#fff; padding:7px 12px;
+  border-radius:7px; font-size:.7rem; font-weight:700;
+  text-decoration:none;
+}
+
+/* ─── Settings Tabs ──────────────────────────────────────────────────────── */
+.tabs-s { padding:96px 0; background:#fff; }
+.tabs-nav {
+  display:flex; gap:6px; flex-wrap:wrap; justify-content:center;
+  padding-bottom:24px; border-bottom:1px solid var(--brd); margin-bottom:36px;
+}
+.tbtn {
+  padding:7px 16px; border-radius:7px;
+  border:1.5px solid transparent;
+  background:none; font-size:.82rem; font-weight:600;
+  color:var(--mu); cursor:pointer;
+  transition:all .2s; font-family:inherit;
+}
+.tbtn:hover { color:var(--tx); background:var(--bg); }
+.tbtn.on {
+  background:var(--p-l); border-color:#c7d2fe;
+  color:var(--p);
+}
+.tpanel { display:none; animation:fadeIn .28s ease; }
+.tpanel.on { display:block; }
+
+/* setting rows */
+.srow {
+  display:flex; align-items:center; gap:14px;
+  padding:16px 18px; background:#fff;
+  border:1px solid var(--brd); border-radius:10px;
+  margin-bottom:8px; box-shadow:var(--sh-s);
+  transition:box-shadow .2s, border-color .2s;
+}
+.srow:hover { box-shadow:var(--sh); border-color:#c7d2fe; }
+.srow:last-child { margin:0; }
+.si {
+  width:38px; height:38px; border-radius:9px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:17px; flex-shrink:0;
+}
+.si-in { background:var(--p-l); }
+.si-gn { background:#d1fae5; }
+.si-am { background:#fef3c7; }
+.si-ro { background:#ffe4e6; }
+.si-sk { background:#e0f2fe; }
+.si-vi { background:#f5f3ff; }
+.si-te { background:#ccfbf1; }
+.si-sl { background:#f1f5f9; }
+.si-cy { background:#ecfeff; }
+.sr-inf { flex:1; min-width:0; }
+.sr-n { font-size:.86rem; font-weight:700; color:var(--tx); margin-bottom:2px; }
+.sr-d { font-size:.76rem; color:var(--mu); line-height:1.4; }
+.sr-ct { flex-shrink:0; }
+
+/* toggle */
+.tog {
+  width:42px; height:23px; border-radius:99px;
+  display:flex; align-items:center; padding:2px;
+  cursor:default; transition:background .25s;
+}
+.tog.on { background:var(--p); }
+.tog.off { background:#e2e8f0; }
+.tog-k {
+  width:19px; height:19px; border-radius:50%;
+  background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.2);
+  transition:transform .25s cubic-bezier(.16,1,.3,1);
+}
+.tog.on .tog-k { transform:translateX(19px); }
+
+/* value badges */
+.vb {
+  font-size:.76rem; font-weight:700;
+  background:var(--bg); border:1px solid var(--brd);
+  color:var(--tx2); padding:4px 11px; border-radius:6px;
+}
+.vb-p   { background:var(--p-l); border-color:#c7d2fe; color:var(--p); }
+.vb-g   { background:#d1fae5; border-color:#a7f3d0; color:#065f46; }
+.vb-r   { background:#fee2e2; border-color:#fecaca; color:#991b1b; }
+.vb-mu  { background:#f1f5f9; border-color:var(--brd); color:var(--mu); }
+
+.tab-info {
+  display:flex; align-items:flex-start; gap:10px;
+  background:#f0fdf4; border:1px solid #bbf7d0;
+  border-radius:9px; padding:12px 14px;
+  margin-top:10px; font-size:.78rem; color:#15803d; line-height:1.5;
+}
+.tab-warn {
+  display:flex; align-items:flex-start; gap:10px;
+  background:#fef3c7; border:1px solid #fde68a;
+  border-radius:9px; padding:12px 14px;
+  margin-top:10px; font-size:.78rem; color:#92400e; line-height:1.5;
+}
+
+/* ─── Tech Specs ─────────────────────────────────────────────────────────── */
+.specs-g {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:14px;
+}
+.spec-c {
+  background:#fff; border:1px solid var(--brd);
+  border-radius:var(--r); padding:22px 16px;
+  text-align:center; box-shadow:var(--sh-s);
+  transition:transform .3s, box-shadow .3s;
+}
+.spec-c:hover { transform:translateY(-4px); box-shadow:var(--sh-l); }
+.sp-em { font-size:1.5rem; margin-bottom:8px; }
+.sp-v { font-size:.9rem; font-weight:800; color:var(--tx); }
+.sp-k { font-size:.68rem; color:var(--mu); text-transform:uppercase; letter-spacing:.08em; margin-top:2px; }
+
+/* ─── Pricing ────────────────────────────────────────────────────────────── */
+.pricing-g {
+  display:flex; gap:22px; justify-content:center;
+  flex-wrap:wrap; align-items:stretch;
+}
+.pc {
+  background:#fff; border:1px solid var(--brd);
+  border-radius:var(--r-l); padding:38px 34px;
+  width:316px; display:flex; flex-direction:column;
+  box-shadow:var(--sh-s);
+  transition:transform .3s, box-shadow .3s;
+}
+.pc:hover { transform:translateY(-6px); box-shadow:var(--sh-l); }
+.pc.feat {
+  border-color:var(--p);
+  box-shadow:0 0 0 1px #c7d2fe, var(--sh-l);
+  background:linear-gradient(160deg,var(--p-l) 0%,#fff 32%);
+  position:relative;
+}
+.pc-ribbon {
+  position:absolute; top:-1px; left:50%; transform:translateX(-50%);
+  background:linear-gradient(135deg,var(--p),var(--sec));
+  color:#fff; padding:5px 20px;
+  border-radius:0 0 10px 10px;
+  font-size:.67rem; font-weight:800;
+  text-transform:uppercase; letter-spacing:.08em; white-space:nowrap;
+}
+.pc-plan {
+  font-size:.68rem; font-weight:700; color:var(--mu);
+  text-transform:uppercase; letter-spacing:.1em; margin-bottom:12px;
+}
+.pc-price { line-height:1; margin-bottom:6px; }
+.pc-dol { font-size:1.1rem; font-weight:700; color:var(--mu); vertical-align:top; margin-top:8px; display:inline-block; }
+.pc-amt { font-size:3rem; font-weight:900; color:var(--tx); }
+.pc-sub { font-size:.8rem; color:var(--mu); margin-bottom:24px; }
+.pc-div { height:1px; background:var(--brd); margin-bottom:22px; }
+.pc-list { list-style:none; display:flex; flex-direction:column; gap:9px; margin-bottom:28px; flex:1; }
+.pc-list li { font-size:.85rem; color:var(--tx2); display:flex; align-items:center; gap:8px; }
+.pli-y { color:var(--grn); font-weight:800; flex-shrink:0; }
+.pli-n { color:var(--mu-l); flex-shrink:0; }
+.btn-pc {
+  display:block; text-align:center;
+  background:linear-gradient(135deg,var(--p),var(--sec));
+  color:#fff; padding:12px; border-radius:9px;
+  font-weight:700; font-size:.88rem;
+  text-decoration:none; box-shadow:var(--sh-p);
+  transition:opacity .2s, transform .2s;
+}
+.btn-pc:hover { opacity:.87; transform:translateY(-1px); }
+.btn-pc-o {
+  display:block; text-align:center;
+  border:1.5px solid var(--brd); color:var(--tx2);
+  padding:11px; border-radius:9px;
+  font-weight:600; font-size:.88rem; text-decoration:none;
+  transition:border-color .2s, color .2s;
+}
+.btn-pc-o:hover { border-color:var(--p); color:var(--p); }
+
+.promo {
+  max-width:680px; margin:32px auto 0;
+  background:linear-gradient(135deg,#ecfdf5,#e0f2fe);
+  border:1px solid #a7f3d0; border-radius:14px;
+  padding:18px 24px;
+  display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+}
+.promo-t { flex:1; }
+.promo-h { font-size:.9rem; font-weight:800; color:#065f46; }
+.promo-s { font-size:.75rem; color:#047857; margin-top:2px; }
+.promo-p { flex:1; min-width:180px; }
+.prog { height:7px; background:#d1fae5; border-radius:99px; overflow:hidden; }
+.prog-f { height:100%; border-radius:99px; background:linear-gradient(90deg,#10b981,#0ea5e9); width:37%; }
+.prog-l { font-size:.7rem; color:#047857; margin-top:4px; }
+
+/* ─── CTA banner ─────────────────────────────────────────────────────────── */
+.cta-s { padding:96px 0; }
+.cta-box {
+  background:linear-gradient(135deg,var(--p-l),#f5f3ff,#e0f2fe);
+  border:1px solid #c7d2fe; border-radius:24px;
+  padding:72px 48px; text-align:center;
+  position:relative; overflow:hidden;
+}
+.cta-box::before {
+  content:'';
+  position:absolute; inset:0;
+  background-image:radial-gradient(circle,#6366f118 1.5px,transparent 1.5px);
+  background-size:28px 28px;
+}
+.cta-box > * { position:relative; }
+.cta-box h2 {
+  font-size:clamp(1.6rem,3.5vw,2.4rem); font-weight:900;
+  letter-spacing:-.03em; color:var(--tx); margin-bottom:12px;
+}
+.cta-box p { font-size:.96rem; color:var(--mu); max-width:460px; margin:0 auto 32px; line-height:1.78; }
+
+/* ─── Footer ─────────────────────────────────────────────────────────────── */
+footer {
+  background:#fff; border-top:1px solid var(--brd);
+  padding:40px 0 32px;
+}
+.ft-top {
+  display:flex; align-items:center; justify-content:center;
+  gap:8px; margin-bottom:16px;
+}
+.ft-logo-mk {
+  width:28px; height:28px;
+  background:linear-gradient(135deg,var(--p),var(--sec));
+  border-radius:7px; display:flex; align-items:center;
+  justify-content:center; font-size:13px;
+}
+.ft-name { font-weight:800; font-size:.9rem; color:var(--tx); }
+.ft-links {
+  display:flex; justify-content:center; gap:22px;
+  flex-wrap:wrap; margin-bottom:14px;
+}
+.ft-links a {
+  font-size:.78rem; color:var(--mu); text-decoration:none; font-weight:500;
+  transition:color .2s;
+}
+.ft-links a:hover { color:var(--p); }
+.ft-copy { font-size:.76rem; color:var(--mu-l); }
+.ft-copy a { color:var(--p); text-decoration:none; }
+.ft-copy a:hover { text-decoration:underline; }
+
+/* ─── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width:980px) {
+  .hero-grid { grid-template-columns:1fr; text-align:center; }
+  .hero-visual { display:none; }
+  .hero-desc { margin:0 auto 28px; }
+  .hero-btns { justify-content:center; }
+  .hero-social { justify-content:center; }
+  .feat-grid { grid-template-columns:repeat(2,1fr); }
+  .bf-g { grid-template-columns:1fr; gap:40px; }
+  .bf-g.rev .bf-c, .bf-g.rev .bf-v { order:unset; }
+  .specs-g { grid-template-columns:repeat(2,1fr); }
+  .nav-ul { display:none; }
+  .hamburger { display:flex; }
+  .btn-nav { display:none; }
+  .nav-badge { display:none; }
+  .st-col { padding:20px 24px; }
+}
+@media (max-width:640px) {
+  .feat-grid { grid-template-columns:1fr; }
+  .specs-g   { grid-template-columns:repeat(2,1fr); }
+  .pc { width:100%; max-width:360px; }
+  .cta-box { padding:48px 24px; }
+  .sec { padding:72px 0; }
+  .bf { padding:72px 0; }
+  .tabs-s { padding:72px 0; }
+  .srow { flex-wrap:wrap; gap:10px; }
+  .si { width:32px; height:32px; font-size:14px; border-radius:8px; }
+  .stats-inner { flex-wrap:wrap; }
+  .st-col::after { display:none; }
+  .st-col { padding:14px 20px; }
+  .promo { flex-direction:column; gap:12px; }
+  .tab-info, .tab-warn { font-size:.74rem; }
+  .nav-badge { display:none; }
+}
+@media (max-width:400px) {
+  .hero h1 { font-size:1.95rem; }
+  .hero-tag { font-size:.7rem; }
+  .hero-btns { flex-direction:column; }
+  .btn-p, .btn-o { justify-content:center; }
+  .specs-g { grid-template-columns:1fr 1fr; gap:10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ NAVBAR ═══════════════════════════ -->
+<nav id="nav">
+  <div class="wrap nav-i">
+    <a href="#" class="nav-logo">
+      <div class="logo-mk">✉</div>
+      <div class="logo-txt">
+        <span class="l-name">Email Log Guru</span>
+        <span class="l-by">by Webpenter</span>
+      </div>
+    </a>
+
+    <ul class="nav-ul">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#settings">Settings</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="https://webpenter.com" target="_blank">Webpenter</a></li>
+    </ul>
+
+    <div class="nav-r">
+      <span class="nav-badge">Free for First 100</span>
+      <a href="#pricing" class="btn-nav">Get Free License</a>
+      <button class="hamburger" id="ham" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mob-menu" id="mob">
+    <a href="#features" onclick="closeMob()">Features</a>
+    <a href="#settings" onclick="closeMob()">Settings</a>
+    <a href="#pricing" onclick="closeMob()">Pricing</a>
+    <a href="https://webpenter.com" target="_blank">Webpenter</a>
+    <a href="#pricing" class="btn-nav" onclick="closeMob()">Get Free License →</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════ HERO ═══════════════════════════ -->
+<section class="hero">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+
+  <div class="wrap">
+    <div class="hero-grid">
+      <!-- LEFT -->
+      <div class="hero-left">
+        <div class="hero-tag h-a d-1">
+          <div class="hero-tag-dot">✉</div>
+          WordPress Plugin · v1.0.0
+        </div>
+
+        <h1 class="h-a d-2">
+          Know Every Email<br />
+          <span class="grd">Your WordPress Site</span><br />
+          Sends. Or Fails to Send.
+        </h1>
+
+        <p class="hero-desc h-a d-3">
+          Email Log Guru captures, logs, and tracks every outgoing email from your WordPress site — delivery status, open rates, click tracking, failure alerts, and a complete analytics dashboard — all without touching your SMTP setup.
+        </p>
+
+        <div class="hero-btns h-a d-4">
+          <a href="#pricing" class="btn-p">Claim Free License →</a>
+          <a href="#features" class="btn-o">Explore Features</a>
+        </div>
+
+        <div class="hero-social h-a d-5">
+          <div class="hs-item">
+            <span class="hs-icon-wrap">⚡</span>
+            <span class="hs-text"><strong>Zero config</strong> setup</span>
+          </div>
+          <div class="hs-sep"></div>
+          <div class="hs-item">
+            <span class="hs-icon-wrap">🔒</span>
+            <span class="hs-text"><strong>No external</strong> services</span>
+          </div>
+          <div class="hs-sep"></div>
+          <div class="hs-item">
+            <span class="hs-icon-wrap">🛡</span>
+            <span class="hs-text"><strong>GPL-2.0</strong> licensed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT — floating mockup -->
+      <div class="hero-visual h-a d-3">
+        <!-- floating stat badges -->
+        <div class="fl-badge fb-tl">
+          <span class="fl-b-icon">📬</span>
+          <div>
+            <div class="fl-b-v">2,841</div>
+            <div class="fl-b-l">Emails logged today</div>
+          </div>
+        </div>
+        <div class="fl-badge fb-bl">
+          <span class="fl-b-icon">✅</span>
+          <div>
+            <div class="fl-b-v">99.8%</div>
+            <div class="fl-b-l">Delivery success rate</div>
+          </div>
+        </div>
+
+        <div class="hero-mock">
+          <div class="hm-bar">
+            <div class="hmd hmd-r"></div>
+            <div class="hmd hmd-y"></div>
+            <div class="hmd hmd-g"></div>
+            <div class="hm-url">yourdomain.com/wp-admin/admin.php?page=welg-logs</div>
+          </div>
+          <div class="hm-head">
+            <span class="hm-head-t">📋 Email Logs</span>
+            <span class="hm-head-b">+ Send Test Email</span>
+          </div>
+          <div class="hm-cols">
+            <span>Status</span><span>Recipient</span><span>Subject</span><span>Time</span>
+          </div>
+          <div class="hm-row">
+            <span class="hm-st st-s">Sent</span>
+            <span class="hm-to">john@acme.com</span>
+            <span class="hm-sb">Order #1042 Confirmed</span>
+            <span class="hm-tm">2m ago</span>
+          </div>
+          <div class="hm-row">
+            <span class="hm-st st-s">Sent</span>
+            <span class="hm-to">sarah@example.org</span>
+            <span class="hm-sb">Welcome — you're in!</span>
+            <span class="hm-tm">11m ago</span>
+          </div>
+          <div class="hm-row">
+            <span class="hm-st st-f">Failed</span>
+            <span class="hm-to">admin@broken.net</span>
+            <span class="hm-sb">Password Reset Request</span>
+            <span class="hm-tm">34m ago</span>
+          </div>
+          <div class="hm-row">
+            <span class="hm-st st-s">Sent</span>
+            <span class="hm-to">mike@store.io</span>
+            <span class="hm-sb">Invoice #INV-0089 Ready</span>
+            <span class="hm-tm">1h ago</span>
+          </div>
+          <div class="hm-row">
+            <span class="hm-st st-s">Sent</span>
+            <span class="hm-to">lisa@client.co</span>
+            <span class="hm-sb">Shipment dispatched #7823</span>
+            <span class="hm-tm">2h ago</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ STATS STRIP ═══════════════════════════ -->
+<div class="stats-s">
+  <div class="wrap">
+    <div class="stats-inner">
+      <div class="st-col rev rd-1">
+        <div class="stn">30+</div>
+        <div class="stl">Configurable Settings</div>
+      </div>
+      <div class="st-col rev rd-2">
+        <div class="stn">8</div>
+        <div class="stl">Settings Tabs</div>
+      </div>
+      <div class="st-col rev rd-3">
+        <div class="stn">100%</div>
+        <div class="stl">Email Capture Rate</div>
+      </div>
+      <div class="st-col rev rd-4">
+        <div class="stn">WP 5.6+</div>
+        <div class="stl">Compatibility</div>
+      </div>
+      <div class="st-col rev rd-5">
+        <div class="stn">PHP 7.4+</div>
+        <div class="stl">Supported</div>
+      </div>
+      <div class="st-col rev rd-6">
+        <div class="stn">$9.99</div>
+        <div class="stl">One-Time Price</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ FEATURES ═══════════════════════════ -->
+<section class="sec" id="features">
+  <div class="wrap">
+    <div class="tc">
+      <div class="lede rev">Complete Feature Set</div>
+      <h2 class="ttl rev">Built for WordPress Teams Who Take Email Seriously</h2>
+      <p class="sub rev">Every tool a developer, site owner, or agency needs to monitor, debug, and control WordPress email delivery — in a single lightweight plugin.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="fc rev rd-1">
+        <div class="fi-ic c-in">📧</div>
+        <h3>Complete Email Logging</h3>
+        <p>Intercepts every <code>wp_mail()</code> call and captures the full payload — HTML body, plain text, headers, CC, BCC, Reply-To, attachments, sender, and all recipients. Not a single message escapes.</p>
+      </div>
+      <div class="fc rev rd-2">
+        <div class="fi-ic c-vi">👁</div>
+        <h3>Open &amp; Click Tracking</h3>
+        <p>Injects a secure HMAC-signed 1×1 pixel into HTML emails and wraps every link with a click tracker. See exactly who opened each message and which links they clicked.</p>
+      </div>
+      <div class="fc rev rd-3">
+        <div class="fi-ic c-sk">📊</div>
+        <h3>Analytics Dashboard</h3>
+        <p>Today, 7-day, and 30-day stats for sent, failed, resent, opens, and clicks — with open rate, click rate, and failure rate computed automatically. Know your numbers at a glance.</p>
+      </div>
+      <div class="fc rev rd-4">
+        <div class="fi-ic c-gn">🔁</div>
+        <h3>One-Click Resend</h3>
+        <p>Resend any logged email directly from the admin panel without re-triggering the originating flow. Every resend is logged so you always have a complete audit trail.</p>
+      </div>
+      <div class="fc rev rd-5">
+        <div class="fi-ic c-ro">🚨</div>
+        <h3>Instant Failure Alerts</h3>
+        <p>Get notified by email the moment delivery fails. Configure a failure threshold and time window to prevent alert fatigue — the plugin de-duplicates intelligently.</p>
+      </div>
+      <div class="fc rev rd-6">
+        <div class="fi-ic c-te">🔗</div>
+        <h3>Webhook on Failure</h3>
+        <p>Fire an HMAC-SHA256-signed webhook to any endpoint when email delivery fails — integrate with Slack, PagerDuty, Zapier, or any monitoring pipeline you already use.</p>
+      </div>
+      <div class="fc rev rd-1">
+        <div class="fi-ic c-am">📤</div>
+        <h3>Email Forwarding</h3>
+        <p>Automatically forward every outgoing email to additional To, CC, or BCC addresses. Perfect for staging audits, compliance requirements, or team monitoring setups.</p>
+      </div>
+      <div class="fc rev rd-2">
+        <div class="fi-ic c-cy">🕵️</div>
+        <h3>Source Plugin Detection</h3>
+        <p>Traces the exact WordPress plugin and hook that triggered each email using PHP backtrace. Immediately identify whether WooCommerce, CF7, or any other plugin is the sender.</p>
+      </div>
+      <div class="fc rev rd-3">
+        <div class="fi-ic c-fu">📅</div>
+        <h3>Daily Digest</h3>
+        <p>An automated daily summary email lands in your inbox at 08:00 every morning — yesterday's sent, failed, opens, and clicks — so you stay informed without logging in.</p>
+      </div>
+      <div class="fc rev rd-4">
+        <div class="fi-ic c-sl">🛡</div>
+        <h3>Role-Based Access Control</h3>
+        <p>Assign log viewing rights to specific WordPress roles via the custom <code>welg_view_logs</code> capability. Destructive actions like bulk delete remain gated behind <code>manage_options</code>.</p>
+      </div>
+      <div class="fc rev rd-5">
+        <div class="fi-ic c-gn">🗂</div>
+        <h3>Smart Retention &amp; Auto-Purge</h3>
+        <p>Configure a day-based retention period and a maximum entry count. A daily cron job keeps your database trim without manual intervention — and notifies you if it grows too large.</p>
+      </div>
+      <div class="fc rev rd-6">
+        <div class="fi-ic c-or">⛔</div>
+        <h3>Granular Exclusion Filters</h3>
+        <p>Skip logging specific recipients, subject keywords, or entire source plugins. Reduce noise and store only the emails that matter to your workflow.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ BIG FEATURE 1 — LOGGING ═══════════════ -->
+<div class="bf alt">
+  <div class="wrap">
+    <div class="bf-g">
+      <div class="bf-c rev">
+        <div class="lede">Full Payload Capture</div>
+        <h2 class="bf-t">Every Email, Completely Captured — Not Just the Subject Line</h2>
+        <p class="bf-d">Most logging plugins only record the subject and recipient. Email Log Guru captures the entire message so you can debug delivery failures, replay lost emails, and maintain a full audit trail without touching your SMTP configuration.</p>
+        <ul class="chk">
+          <li><span class="ck">✓</span> Full HTML body stored and rendered in a modal preview</li>
+          <li><span class="ck">✓</span> Plain text alternative body captured from PHPMailer</li>
+          <li><span class="ck">✓</span> All raw headers logged — From, CC, BCC, Reply-To</li>
+          <li><span class="ck">✓</span> Attachment filenames and file sizes recorded</li>
+          <li><span class="ck">✓</span> Source plugin and WordPress hook identified automatically</li>
+          <li><span class="ck">✓</span> Trigger page URL, User ID, and IP address optionally stored</li>
+          <li><span class="ck">✓</span> PHPMailer Message-ID and mailer type recorded</li>
+          <li><span class="ck">✓</span> Delivery status updated in real-time: sending → sent or failed</li>
+        </ul>
+      </div>
+      <div class="bf-v rev rd-2">
+        <div class="pnl">
+          <div class="pnl-bar">
+            <div class="pdot pd-r"></div><div class="pdot pd-y"></div><div class="pdot pd-g"></div>
+            <span class="pnl-lbl">Email Log Guru — Log Viewer</span>
+          </div>
+          <div class="pnl-bd">
+            <div class="plr">
+              <span class="plr-s ps-s">Sent</span>
+              <span class="plr-to">john@acme.com</span>
+              <span class="plr-sb">Order #1042 Confirmed</span>
+              <span class="plr-t">2m</span>
+              <span class="plr-ic">👁</span>
+            </div>
+            <div class="plr">
+              <span class="plr-s ps-s">Sent</span>
+              <span class="plr-to">sarah@example.org</span>
+              <span class="plr-sb">Welcome — you're in!</span>
+              <span class="plr-t">11m</span>
+              <span class="plr-ic">👁</span>
+            </div>
+            <div class="plr">
+              <span class="plr-s ps-f">Failed</span>
+              <span class="plr-to">admin@broken.net</span>
+              <span class="plr-sb">Password Reset Request</span>
+              <span class="plr-t">34m</span>
+              <span class="plr-ic">🔁</span>
+            </div>
+            <div class="plr">
+              <span class="plr-s ps-s">Sent</span>
+              <span class="plr-to">mike@store.io</span>
+              <span class="plr-sb">Invoice #INV-0089 Ready</span>
+              <span class="plr-t">1h</span>
+              <span class="plr-ic">👁</span>
+            </div>
+            <div class="plr">
+              <span class="plr-s ps-s">Sent</span>
+              <span class="plr-to">team@agency.co</span>
+              <span class="plr-sb">New comment on your post</span>
+              <span class="plr-t">2h</span>
+              <span class="plr-ic">👁</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ BIG FEATURE 2 — ANALYTICS ═══════════════ -->
+<div class="bf">
+  <div class="wrap">
+    <div class="bf-g rev">
+      <div class="bf-v rev rd-1">
+        <div class="pnl">
+          <div class="pnl-bar">
+            <div class="pdot pd-r"></div><div class="pdot pd-y"></div><div class="pdot pd-g"></div>
+            <span class="pnl-lbl">Email Log Guru — Analytics Dashboard</span>
+          </div>
+          <div class="pnl-bd">
+            <div class="an-grid">
+              <div class="an-c"><div class="an-v c-grn">1,284</div><div class="an-l">Sent Today</div></div>
+              <div class="an-c"><div class="an-v c-red">3</div><div class="an-l">Failed Today</div></div>
+              <div class="an-c"><div class="an-v c-sky">42.7%</div><div class="an-l">Open Rate</div></div>
+              <div class="an-c"><div class="an-v c-p">18.2%</div><div class="an-l">Click Rate</div></div>
+            </div>
+            <div class="ch-lbl">Last 7 Days — Emails Sent</div>
+            <div class="ch-bars">
+              <div class="cb" style="height:42%;background:#c7d2fe;"></div>
+              <div class="cb" style="height:65%;background:#a5b4fc;"></div>
+              <div class="cb" style="height:52%;background:#c7d2fe;"></div>
+              <div class="cb" style="height:80%;background:#a5b4fc;"></div>
+              <div class="cb" style="height:58%;background:#c7d2fe;"></div>
+              <div class="cb" style="height:88%;background:#a5b4fc;"></div>
+              <div class="cb" style="height:100%;background:linear-gradient(180deg,#6366f1,#8b5cf6);"></div>
+            </div>
+            <div class="ch-days">
+              <span class="ch-day">Mon</span><span class="ch-day">Tue</span>
+              <span class="ch-day">Wed</span><span class="ch-day">Thu</span>
+              <span class="ch-day">Fri</span><span class="ch-day">Sat</span>
+              <span class="ch-day">Sun</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bf-c rev rd-2">
+        <div class="lede">Actionable Insights</div>
+        <h2 class="bf-t">Email Intelligence That Helps You Make Decisions</h2>
+        <p class="bf-d">The built-in analytics dashboard surfaces the metrics that matter — without a third-party service, without exporting CSV files, and without leaving your WordPress admin.</p>
+        <ul class="chk">
+          <li><span class="ck">✓</span> Today, 7-day, and 30-day breakdowns for sent &amp; failed</li>
+          <li><span class="ck">✓</span> Open rate and click rate across all tracked HTML emails</li>
+          <li><span class="ck">✓</span> Failure rate — catch SMTP issues before they escalate</li>
+          <li><span class="ck">✓</span> Top 10 recipients and most frequently sent subjects</li>
+          <li><span class="ck">✓</span> Per-plugin email breakdown to identify heavy senders</li>
+          <li><span class="ck">✓</span> Hourly distribution heatmap to reveal sending patterns</li>
+          <li><span class="ck">✓</span> 7-day and 30-day chart data for trend analysis</li>
+          <li><span class="ck">✓</span> All-time cumulative totals tracked via lightweight counters</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ BIG FEATURE 3 — ALERTS ═══════════════ -->
+<div class="bf alt">
+  <div class="wrap">
+    <div class="bf-g">
+      <div class="bf-c rev">
+        <div class="lede">Proactive Monitoring</div>
+        <h2 class="bf-t">Catch Delivery Failures Before Your Users Have to Tell You</h2>
+        <p class="bf-d">Email Log Guru watches every send attempt in real time. The moment something goes wrong, you're the first to know — not your customer, not your client. Fix it before anyone notices.</p>
+        <ul class="chk">
+          <li><span class="ck">✓</span> Immediate email alert on delivery failure</li>
+          <li><span class="ck">✓</span> Configurable threshold (e.g. 3 failures per hour) before alerting</li>
+          <li><span class="ck">✓</span> HMAC-SHA256 signed webhook — integrate with any service</li>
+          <li><span class="ck">✓</span> Daily digest email delivered every morning at 08:00</li>
+          <li><span class="ck">✓</span> DB size alert when log count hits your threshold</li>
+          <li><span class="ck">✓</span> Smart de-duplication prevents alert flooding per window</li>
+          <li><span class="ck">✓</span> Alert emails include direct links to failed log entries</li>
+        </ul>
+      </div>
+      <div class="bf-v rev rd-2">
+        <div class="pnl">
+          <div class="pnl-bar">
+            <div class="pdot pd-r"></div><div class="pdot pd-y"></div><div class="pdot pd-g"></div>
+            <span class="pnl-lbl">Failure Alert — Inbox Preview</span>
+          </div>
+          <div class="pnl-bd">
+            <div class="al-card">
+              <div class="al-hd">⚠ Email Failure Alert — My WordPress Site</div>
+              <div class="al-bd">WordPress failed to send <strong>3 emails</strong> in the last 60 minutes. Immediate attention may be required.</div>
+            </div>
+            <div class="al-tbl">
+              <div class="al-row"><span class="al-k">Last Failed Log ID</span><span class="al-v">#3,847</span></div>
+              <div class="al-row"><span class="al-k">Subject</span><span class="al-v">Password Reset Request</span></div>
+              <div class="al-row"><span class="al-k">Recipient</span><span class="al-v">user@example.com</span></div>
+              <div class="al-row"><span class="al-k">Error</span><span class="al-v r">SMTP: connect failed</span></div>
+              <div class="al-row"><span class="al-k">Time</span><span class="al-v">2026-06-24 14:32:07</span></div>
+            </div>
+            <a href="#" class="al-btn">View Failed Emails in Dashboard →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ SETTINGS TABS ═══════════════════════ -->
+<section class="tabs-s" id="settings">
+  <div class="wrap">
+    <div class="tc">
+      <div class="lede rev">Total Control</div>
+      <h2 class="ttl rev">30 Settings Across <span class="grd">8 Focused Tabs</span></h2>
+      <p class="sub rev">Every behaviour is configurable. Explore each settings tab below to see exactly what you can control — from what gets logged to who can view it.</p>
+    </div>
+
+    <div class="tabs-nav rev">
+      <button class="tbtn on"  data-t="general">⚙ General</button>
+      <button class="tbtn"     data-t="logging">📝 Logging</button>
+      <button class="tbtn"     data-t="tracking">👁 Tracking</button>
+      <button class="tbtn"     data-t="notifications">🔔 Notifications</button>
+      <button class="tbtn"     data-t="forwarding">📤 Forwarding</button>
+      <button class="tbtn"     data-t="exclusions">⛔ Exclusions</button>
+      <button class="tbtn"     data-t="retention">🗂 Retention</button>
+      <button class="tbtn"     data-t="advanced">🔧 Advanced</button>
+    </div>
+
+    <!-- GENERAL -->
+    <div class="tpanel on" data-t="general">
+      <div class="settings-list">
+        <div class="srow"><div class="si si-in">⚡</div><div class="sr-inf"><div class="sr-n">Enable Email Logging</div><div class="sr-d">Master on/off switch. When disabled, no emails are captured, stored, or tracked — the plugin goes completely silent.</div></div><div class="sr-ct"><div class="tog on"><div class="tog-k"></div></div></div></div>
+        <div class="srow"><div class="si si-sl">📄</div><div class="sr-inf"><div class="sr-n">Items Per Page</div><div class="sr-d">Controls how many log entries appear per page in the log viewer table. Choose between 10, 25, 50, or 100.</div></div><div class="sr-ct"><span class="vb">25 rows</span></div></div>
+        <div class="srow"><div class="si si-sk">🕐</div><div class="sr-inf"><div class="sr-n">Date &amp; Time Display Format</div><div class="sr-d">Sets the timestamp format displayed in the log table. Accepts any PHP date format string.</div></div><div class="sr-ct"><span class="vb">Y-m-d H:i:s</span></div></div>
+        <div class="srow"><div class="si si-gn">✉</div><div class="sr-inf"><div class="sr-n">SMTP Test Email Tool</div><div class="sr-d">Send a live HTML test email to any address directly from settings to verify your WordPress mail configuration is working correctly.</div></div><div class="sr-ct"><span class="vb-p">Tool available</span></div></div>
+      </div>
+      <div class="tab-info">💡 <span><strong>Good to know:</strong> Disabling logging does not delete existing logs. Use the Tools page to bulk-delete entries or configure auto-purge in the Retention tab.</span></div>
+    </div>
+
+    <!-- LOGGING -->
+    <div class="tpanel" data-t="logging">
+      <div class="settings-list">
+        <div class="srow"><div class="si si-in">📄</div><div class="sr-inf"><div class="sr-n">Log HTML Email Body</div><div class="sr-d">Store the full HTML content of outgoing emails for in-admin preview rendering. Required for the modal email preview feature.</div></div><div class="sr-ct"><div class="tog on"><div class="tog-k"></div></div></div></div>
+        <div class="srow"><div class="si si-sl">📝</div><div class="sr-inf"><div class="sr-n">Log Plain Text Body</div><div class="sr-d">Capture the plain text version of emails, including PHPMailer's AltBody alternative when present in multipart messages.</div></div><div class="sr-ct"><div class="tog on"><div class="tog-k"></div></div></div></div>
+        <div class="srow"><div class="si si-vi">🔖</div><div class="sr-inf"><div class="sr-n">Log Raw Email Headers</div><div class="sr-d">Store the complete raw header string including From, CC, BCC, Reply-To, Content-Type, and any custom headers passed to wp_mail.</div></div><div class="sr-ct"><div class="tog on"><div class="tog-k"></div></div></div></div>
+        <div class="srow"><div class="si si-am">📎</div><div class="sr-inf"><div class="sr-n">Log Attachment Information</div><div class="sr-d">Record the filenames and file sizes of any attachments sent with an email. File content is never stored — only metadata.</div></div><div class="sr-ct"><div class="tog on"><div class="tog-k"></div></div></div></div>
+        <div class="srow"><div class="si si-sk">👤</div><div class="sr-inf"><div class="sr-n">Log Sending User ID</div><div class="sr-d">Capture the WordPress user ID of the logged-in user at the time the email was triggered. Useful for auditing user-initiated sends.</div></div><div class="sr-ct"><div class="tog on"><div class="tog-k"></div></div></div></div>
+        <div class="srow"><div class="si si-gn">🌐</div><div class="sr-inf"><div class="sr-n">Log Client IP Address</div><div class="sr-d">Record the visitor's IP address when an email is triggered. Supports Cloudflare and reverse proxies via multiple header sources.</div></div><div class="sr-ct"><div class="tog on"><div class="tog-k"></div></div></div></div>
+        <div class="srow"><div class="si si-cy">🔌</div><div class="sr-inf"><div class="sr-n">Log Source Plugin &amp; Hook</div><div class="sr-d">Use PHP backtrace to identify which WordPress plugin and which filter or action hook triggered each outgoing email.</div></div><div class="sr-ct"><div class="tog on"><div class="tog-k"></div></div></div></div>
+        <div class="srow"><div class="si si-te">🔗</div><div class="sr-inf"><div class="sr-n">Log Trigger Page URL</div><div class="sr-d">Store the REQUEST_URI of the page that was being served when the email was sent — helpful for tracing form submissions and checkout flows.</div></div><div class="sr-ct"><div class="tog on"><div class="tog-k"></div></div></div></div>
+      </div>
+      <div class="tab-info">💡 <span><strong>Performance tip:</strong> Disabling HTML body logging on high-volume sites reduces database storage significantly while still maintaining full delivery audit records.</span></div>
+    </div>
+
+    <!-- TRACKING -->
+    <div class="tpanel" data-t="tracking">
+      <div class="settings-list">
+        <div class="srow"><div class="si si-in">👁</div><div class="sr-inf"><div class="sr-n">Enable Open Tracking</div><div class="sr-d">Injects a 1×1 transparent pixel into outgoing HTML emails. When the email is opened, the pixel fires and the open count is incremented.</div></div><div class="sr-ct"><div class="tog on"><div class="tog-k"></div></div></div></div>
+        <div class="srow"><div class="si si-vi">🖱</div><div class="sr-inf"><div class="sr-n">Enable Click Tracking</div><div class="sr-d">Wraps every hyperlink in HTML emails with an HMAC-signed redirect URL. When a recipient clicks a link, the click is logged before redirecting.</div></div><div class="sr-ct"><div class="tog on"><div class="tog-k"></div></div></div></div>
+        <div class="srow"><div class="si si-sk">📧</div><div class="sr-inf"><div class="sr-n">Track HTML Emails Only</div><div class="sr-d">Restricts tracking to HTML-content emails. Plain text emails cannot contain pixels or tracked links, so this avoids sending broken markup.</div></div><div class="sr-ct"><div class="tog on"><div class="tog-k"></div></div></div></div>
+      </div>
+      <div class="tab-info">🔒 <span><strong>Security:</strong> All tracking URLs are signed with HMAC-SHA256 using your site's WordPress auth key — forged tracking requests are automatically rejected.</span></div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="tpanel" data-t="notifications">
+      <div class="settings-list">
+        <div class="srow"><div class="si si-ro">🚨</div><div class="sr-inf"><div class="sr-n">Email Alert on Failure</div><div class="sr-d">Send an email notification to your admin address whenever WordPress fails to deliver an email. Alerts include the error message and a direct link to the log entry.</div></div><div class="sr-ct"><div class="tog on"><div class="tog-k"></div></div></div></div>
+        <div class="srow"><div class="si si-sl">📬</div><div class="sr-inf"><div class="sr-n">Failure Alert Email Address</div><div class="sr-d">The recipient address for failure alert emails. Defaults to your WordPress admin email and can be changed to any team or monitoring inbox.</div></div><div class="sr-ct"><span class="vb">admin@site.com</span></div></div>
+        <div class="srow"><div class="si si-am">🎚</div><div class="sr-inf"><div class="sr-n">Failure Threshold</div><div class="sr-d">Number of failures that must occur within the time window before an alert is sent. Prevents a single transient failure from triggering noise.</div></div><div class="sr-ct"><span class="vb">3 failures</span></div></div>
+        <div class="srow"><div class="si si-cy">⏱</div><div class="sr-inf"><div class="sr-n">Failure Time Window</div><div class="sr-d">The rolling window (in minutes) during which failures are counted. Once the threshold is met, one alert fires per window — no flooding.</div></div><div class="sr-ct"><span class="vb">60 minutes</span></div></div>
+        <div class="srow"><div class="si si-gn">📅</div><div class="sr-inf"><div class="sr-n">Daily Digest Email</div><div class="sr-d">Send a morning summary email at 08:00 every day with the previous day's sent, failed, opens, and click counts — keep your finger on the pulse.</div></div><div class="sr-ct"><div class="tog off"><div class="tog-k"></div></div></div></div>
+        <div class="srow"><div class="si si-vi">📥</div><div class="sr-inf"><div class="sr-n">Digest Recipient Address</div><div class="sr-d">The email address that receives the daily digest. Can differ from the failure alert address — useful for team distribution lists.</div></div><div class="sr-ct"><span class="vb-mu">admin@site.com</span></div></div>
+      </div>
+      <div class="tab-info">💡 <span><strong>Best practice:</strong> Set the failure threshold to 3 and window to 60 minutes to catch sustained SMTP issues without alerting on isolated transient failures.</span></div>
+    </div>
+
+    <!-- FORWARDING -->
+    <div class="tpanel" data-t="forwarding">
+      <div class="settings-list">
+        <div class="srow"><div class="si si-in">📤</div><div class="sr-inf"><div class="sr-n">Enable Email Forwarding</div><div class="sr-d">When enabled, every outgoing email is also delivered to the additional addresses configured below — applied before exclusion filters so all mail is captured.</div></div><div class="sr-ct"><div class="tog off"><div class="tog-k"></div></div></div></div>
+        <div class="srow"><div class="si si-sk">➕ To</div><div class="sr-inf"><div class="sr-n">Additional Recipients (To)</div><div class="sr-d">Comma-separated list of email addresses to add as primary recipients on every outgoing email. They receive the message alongside the original recipient.</div></div><div class="sr-ct"><span class="vb-mu">Not set</span></div></div>
+        <div class="srow"><div class="si si-vi">📋 CC</div><div class="sr-inf"><div class="sr-n">Forward as CC</div><div class="sr-d">Append these addresses as CC recipients on every outgoing email. Addresses are injected into the email headers before delivery.</div></div><div class="sr-ct"><span class="vb-mu">Not set</span></div></div>
+        <div class="srow"><div class="si si-te">📭 BCC</div><div class="sr-inf"><div class="sr-n">Forward as BCC</div><div class="sr-d">Silently copy every outgoing email to these BCC addresses. Useful for compliance archiving or monitoring without revealing addresses to recipients.</div></div><div class="sr-ct"><span class="vb-mu">Not set</span></div></div>
+      </div>
+      <div class="tab-warn">⚠ <span><strong>Note:</strong> Forwarding runs before exclusion checks — all outgoing emails are forwarded even if they are excluded from logging. Disable forwarding if you need to suppress certain emails entirely.</span></div>
+    </div>
+
+    <!-- EXCLUSIONS -->
+    <div class="tpanel" data-t="exclusions">
+      <div class="settings-list">
+        <div class="srow"><div class="si si-ro">🚫</div><div class="sr-inf"><div class="sr-n">Exclude Email Addresses</div><div class="sr-d">Enter specific recipient email addresses to skip logging entirely. One address per line. Useful for filtering out internal monitoring or system emails.</div></div><div class="sr-ct"><span class="vb-mu">0 addresses</span></div></div>
+        <div class="srow"><div class="si si-am">🔍</div><div class="sr-inf"><div class="sr-n">Exclude by Subject Keyword</div><div class="sr-d">Any email whose subject line contains one of these keywords (case-insensitive) will be silently skipped and not stored in the log.</div></div><div class="sr-ct"><span class="vb-mu">0 keywords</span></div></div>
+        <div class="srow"><div class="si si-vi">🔌</div><div class="sr-inf"><div class="sr-n">Exclude Source Plugins</div><div class="sr-d">Skip logging emails triggered by specific WordPress plugins. Handy for ignoring high-volume automated mailers like newsletter plugins.</div></div><div class="sr-ct"><span class="vb-mu">None</span></div></div>
+        <div class="srow"><div class="si si-sl">🎯</div><div class="sr-inf"><div class="sr-n">Exclude by Delivery Status</div><div class="sr-d">Log only emails with specific statuses — for example, log only failed emails while ignoring successfully sent ones to reduce database storage.</div></div><div class="sr-ct"><span class="vb-mu">All statuses</span></div></div>
+      </div>
+      <div class="tab-info">💡 <span><strong>Use case:</strong> On WooCommerce stores with frequent order emails, exclude the "New Order" notification address to keep logs focused on customer-facing delivery events.</span></div>
+    </div>
+
+    <!-- RETENTION -->
+    <div class="tpanel" data-t="retention">
+      <div class="settings-list">
+        <div class="srow"><div class="si si-in">📅</div><div class="sr-inf"><div class="sr-n">Log Retention Period</div><div class="sr-d">Automatically delete log entries older than this many days during the daily cron run. Set to 0 to disable time-based purging entirely.</div></div><div class="sr-ct"><span class="vb-p">90 days</span></div></div>
+        <div class="srow"><div class="si si-sk">📊</div><div class="sr-inf"><div class="sr-n">Maximum Log Entry Count</div><div class="sr-d">Trim the log table to this entry count during daily purge — oldest entries are removed first. Set to 0 to disable count-based limits.</div></div><div class="sr-ct"><span class="vb-p">10,000</span></div></div>
+        <div class="srow"><div class="si si-gn">🔄</div><div class="sr-inf"><div class="sr-n">Automatic Daily Purge</div><div class="sr-d">Run the purge cron job automatically every day. When disabled, logs accumulate indefinitely until you manually purge them from the Tools page.</div></div><div class="sr-ct"><div class="tog on"><div class="tog-k"></div></div></div></div>
+        <div class="srow"><div class="si si-am">📢</div><div class="sr-inf"><div class="sr-n">DB Size Alert Notification</div><div class="sr-d">Send a one-time email alert when the total log count exceeds the threshold below. Alert resets automatically after the next successful purge.</div></div><div class="sr-ct"><div class="tog off"><div class="tog-k"></div></div></div></div>
+        <div class="srow"><div class="si si-vi">📬</div><div class="sr-inf"><div class="sr-n">DB Size Alert Recipient</div><div class="sr-d">Email address to receive the database size alert. Defaults to your admin email if left blank.</div></div><div class="sr-ct"><span class="vb-mu">admin@site.com</span></div></div>
+        <div class="srow"><div class="si si-te">⚖</div><div class="sr-inf"><div class="sr-n">DB Size Alert Threshold</div><div class="sr-d">Number of log entries that triggers the DB size alert email. Evaluated before the daily purge so the count reflects real accumulation.</div></div><div class="sr-ct"><span class="vb">100 entries</span></div></div>
+      </div>
+      <div class="tab-info">💡 <span><strong>Recommended:</strong> Set retention to 90 days and max entries to 10,000 for a healthy balance between audit coverage and database performance on most WordPress sites.</span></div>
+    </div>
+
+    <!-- ADVANCED -->
+    <div class="tpanel" data-t="advanced">
+      <div class="settings-list">
+        <div class="srow"><div class="si si-in">🛡</div><div class="sr-inf"><div class="sr-n">Allowed Log Viewer Roles</div><div class="sr-d">WordPress roles granted the <code>welg_view_logs</code> capability to access the Logs, Dashboard, and Analytics pages. Administrators always have access regardless.</div></div><div class="sr-ct"><span class="vb-p">Administrator</span></div></div>
+        <div class="srow"><div class="si si-cy">🌐</div><div class="sr-inf"><div class="sr-n">Webhook on Failure</div><div class="sr-d">Fire an HTTP POST to an external URL whenever email delivery fails. Payload includes the log ID, recipient, subject, error, and site URL as JSON.</div></div><div class="sr-ct"><div class="tog off"><div class="tog-k"></div></div></div></div>
+        <div class="srow"><div class="si si-sk">🔗</div><div class="sr-inf"><div class="sr-n">Webhook Endpoint URL</div><div class="sr-d">The full URL to receive failure webhook events. Supports HTTPS endpoints on any platform — Slack incoming webhooks, Make, n8n, custom APIs, etc.</div></div><div class="sr-ct"><span class="vb-mu">Not configured</span></div></div>
+        <div class="srow"><div class="si si-vi">🔑</div><div class="sr-inf"><div class="sr-n">Webhook Signing Secret</div><div class="sr-d">When set, every webhook request includes an <code>X-WELG-Signature: sha256=…</code> header for payload verification on the receiving end.</div></div><div class="sr-ct"><span class="vb-mu">Not set</span></div></div>
+        <div class="srow"><div class="si si-ro">🗑</div><div class="sr-inf"><div class="sr-n">Delete All Data on Uninstall</div><div class="sr-d">When enabled, uninstalling the plugin permanently removes both database tables and all stored settings. Disabled by default to protect your data.</div></div><div class="sr-ct"><div class="tog off"><div class="tog-k"></div></div><span class="vb-r" style="margin-left:8px;">Danger</span></div></div>
+      </div>
+      <div class="tab-warn">⚠ <span><strong>Webhook security:</strong> Always set a signing secret and verify the <code>X-WELG-Signature</code> header on your receiving endpoint to prevent forged requests from unknown sources.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ TECH SPECS ═══════════════════════ -->
+<section class="sec">
+  <div class="wrap">
+    <div class="tc">
+      <div class="lede rev">Built Right</div>
+      <h2 class="ttl rev">Zero Bloat. Pure WordPress-Native Architecture.</h2>
+      <p class="sub rev">No external APIs, no SaaS dependencies, no subscription telemetry — Email Log Guru runs entirely on your server with a minimal, standards-compliant codebase.</p>
+    </div>
+    <div class="specs-g">
+      <div class="spec-c rev rd-1"><div class="sp-em">⚡</div><div class="sp-v">wp_mail filter</div><div class="sp-k">Zero-config interception</div></div>
+      <div class="spec-c rev rd-2"><div class="sp-em">🔒</div><div class="sp-v">HMAC-SHA256</div><div class="sp-k">Signed tracking links</div></div>
+      <div class="spec-c rev rd-3"><div class="sp-em">🗄</div><div class="sp-v">2 DB Tables</div><div class="sp-k">Logs + tracking events</div></div>
+      <div class="spec-c rev rd-4"><div class="sp-em">🔄</div><div class="sp-v">WP-Cron</div><div class="sp-k">Purge &amp; daily digest</div></div>
+      <div class="spec-c rev rd-1"><div class="sp-em">🛡</div><div class="sp-v">Nonce + capability</div><div class="sp-k">All AJAX secured</div></div>
+      <div class="spec-c rev rd-2"><div class="sp-em">🌍</div><div class="sp-v">i18n Ready</div><div class="sp-k">Fully translatable</div></div>
+      <div class="spec-c rev rd-3"><div class="sp-em">🔌</div><div class="sp-v">WordPress 5.6+</div><div class="sp-k">Core compatibility</div></div>
+      <div class="spec-c rev rd-4"><div class="sp-em">🐘</div><div class="sp-v">PHP 7.4+</div><div class="sp-k">Modern PHP support</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ PRICING ═══════════════════════════ -->
+<section class="sec sec-w" id="pricing">
+  <div class="wrap">
+    <div class="tc">
+      <div class="lede rev">Pricing</div>
+      <h2 class="ttl rev">One Price. Every Feature. <span class="grd">No Recurring Fees.</span></h2>
+      <p class="sub rev">No tiers, no upsells, no monthly plans. Pay once and own the plugin forever — with all future updates included.</p>
+    </div>
+    <div class="pricing-g">
+
+      <!-- Free tier -->
+      <div class="pc rev rd-1">
+        <div class="pc-plan">Early Adopter</div>
+        <div class="pc-price">
+          <span class="pc-dol">$</span><span class="pc-amt">0</span>
+        </div>
+        <div class="pc-sub">Free — First 100 customers only</div>
+        <div class="pc-div"></div>
+        <ul class="pc-list">
+          <li><span class="pli-y">✓</span> All features, zero restrictions</li>
+          <li><span class="pli-y">✓</span> Lifetime license</li>
+          <li><span class="pli-y">✓</span> All future updates included</li>
+          <li><span class="pli-y">✓</span> Priority email support</li>
+          <li><span class="pli-y">✓</span> No credit card required</li>
+          <li><span class="pli-n">–</span> <span style="color:var(--mu-l);">Limited availability</span></li>
+        </ul>
+        <a href="#" class="btn-pc-o">Claim Free License</a>
+      </div>
+
+      <!-- Standard -->
+      <div class="pc feat rev rd-2">
+        <div class="pc-ribbon">Regular Price</div>
+        <div class="pc-plan">Standard</div>
+        <div class="pc-price">
+          <span class="pc-dol">$</span><span class="pc-amt">9</span><span style="font-size:1.3rem;font-weight:900;color:var(--tx);">.99</span>
+        </div>
+        <div class="pc-sub">One-time payment · Lifetime license</div>
+        <div class="pc-div"></div>
+        <ul class="pc-list">
+          <li><span class="pli-y">✓</span> Complete email logging</li>
+          <li><span class="pli-y">✓</span> Open &amp; click tracking</li>
+          <li><span class="pli-y">✓</span> Analytics dashboard</li>
+          <li><span class="pli-y">✓</span> Failure alerts &amp; webhooks</li>
+          <li><span class="pli-y">✓</span> Email forwarding (To/CC/BCC)</li>
+          <li><span class="pli-y">✓</span> One-click resend</li>
+          <li><span class="pli-y">✓</span> Daily digest emails</li>
+          <li><span class="pli-y">✓</span> Source plugin detection</li>
+          <li><span class="pli-y">✓</span> Role-based access control</li>
+          <li><span class="pli-y">✓</span> Smart retention &amp; auto-purge</li>
+          <li><span class="pli-y">✓</span> 30+ configurable settings</li>
+          <li><span class="pli-y">✓</span> Lifetime updates &amp; support</li>
+        </ul>
+        <a href="#" class="btn-pc">Get Email Log Guru — $9.99</a>
+      </div>
+
+    </div>
+
+    <!-- progress bar -->
+    <div class="promo rev">
+      <div class="promo-t">
+        <div class="promo-h">37 of 100 free licenses claimed</div>
+        <div class="promo-s">63 spots remaining — claim yours before it expires</div>
+      </div>
+      <div class="promo-p">
+        <div class="prog"><div class="prog-f"></div></div>
+        <div class="prog-l">37% of early-adopter licenses taken</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ CTA ═══════════════════════════ -->
+<section class="cta-s">
+  <div class="wrap">
+    <div class="cta-box rev">
+      <h2>Start Knowing Exactly What Your WordPress Site Is Sending</h2>
+      <p>Stop flying blind on email delivery. Catch failures instantly, replay lost messages, and understand your sending behaviour — all from inside your WordPress admin.</p>
+      <a href="#pricing" class="btn-p">Get Email Log Guru Free →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ FOOTER ═══════════════════════════ -->
+<footer>
+  <div class="wrap">
+    <div class="ft-top">
+      <div class="ft-logo-mk">✉</div>
+      <span class="ft-name">Email Log Guru</span>
+    </div>
+    <div class="ft-links">
+      <a href="#features">Features</a>
+      <a href="#settings">Settings</a>
+      <a href="#pricing">Pricing</a>
+      <a href="https://webpenter.com" target="_blank">Webpenter</a>
+      <a href="https://www.gnu.org/licenses/gpl-2.0.html" target="_blank">GPL-2.0+</a>
+    </div>
+    <p class="ft-copy">
+      © 2026 <a href="https://webpenter.com" target="_blank">Webpenter</a> · Email Log Guru v1.0.0 · Requires WordPress 5.6+ &amp; PHP 7.4+
+    </p>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════ SCRIPTS ═══════════════════════════ -->
+<script>
+/* ── Navbar scroll shadow ── */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('nscr', window.scrollY > 20);
+}, { passive: true });
+
+/* ── Mobile menu ── */
+const ham = document.getElementById('ham');
+const mob = document.getElementById('mob');
+ham.addEventListener('click', () => {
+  ham.classList.toggle('open');
+  mob.classList.toggle('open');
+});
+function closeMob() {
+  ham.classList.remove('open');
+  mob.classList.remove('open');
+}
+/* close on nav link click */
+document.querySelectorAll('.mob-menu a').forEach(a => {
+  a.addEventListener('click', closeMob);
+});
+
+/* ── Tabs ── */
+const tBtns   = document.querySelectorAll('.tbtn');
+const tPanels = document.querySelectorAll('.tpanel');
+
+tBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.t;
+    tBtns.forEach(b => b.classList.remove('on'));
+    tPanels.forEach(p => p.classList.remove('on'));
+    btn.classList.add('on');
+    document.querySelector(`.tpanel[data-t="${target}"]`).classList.add('on');
+  });
+});
+
+/* ── Scroll reveal ── */
+const revEls = document.querySelectorAll('.rev');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('in');
+      obs.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+revEls.forEach(el => obs.observe(el));
+
+/* ── Smooth scroll for anchor links ── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href').slice(1);
+    const target = document.getElementById(id);
+    if (target) {
+      e.preventDefault();
+      const offset = 70;
+      const top = target.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  });
+});
+
+/* ── Animated stat counter on first view ── */
+function animateCount(el) {
+  const text = el.textContent.trim();
+  const numMatch = text.match(/[\d,.]+/);
+  if (!numMatch) return;
+  const raw   = numMatch[0].replace(/,/g, '');
+  const num   = parseFloat(raw);
+  const pre   = text.slice(0, text.indexOf(numMatch[0]));
+  const post  = text.slice(text.indexOf(numMatch[0]) + numMatch[0].length);
+  const isInt = Number.isInteger(num);
+  const dur   = 1200;
+  const steps = 40;
+  const step  = dur / steps;
+  let current = 0;
+  const inc = num / steps;
+  const timer = setInterval(() => {
+    current = Math.min(current + inc, num);
+    const display = isInt
+      ? Math.round(current).toLocaleString()
+      : current.toFixed(1);
+    el.textContent = pre + display + post;
+    if (current >= num) clearInterval(timer);
+  }, step);
+}
+
+const statObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      animateCount(e.target);
+      statObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.stn').forEach(el => statObs.observe(el));
+</script>
+</body>
+</html>

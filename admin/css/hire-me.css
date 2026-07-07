@@ -1,0 +1,288 @@
+/* =============================================================================
+   WELG — Hire Me Styles
+   ============================================================================= */
+
+/* ─── Dashboard Widget ────────────────────────────────────────────────────── */
+
+#welg_hire_me .inside {
+    padding: 0;
+    margin: 0;
+}
+
+.whm-card {
+    display: flex;
+    gap: 20px;
+    padding: 18px 20px 20px;
+    flex-wrap: wrap;
+}
+
+.whm-col {
+    flex: 1;
+    min-width: 150px;
+}
+
+/* Avatar */
+.whm-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1565c0 0%, #7b1fa2 100%);
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 12px rgba(21,101,192,.35);
+}
+
+/* Name */
+.whm-name {
+    margin: 0 0 7px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a1a2e;
+    line-height: 1.2;
+}
+
+/* Availability badge */
+.whm-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 9px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+/* Pulsing dot */
+.whm-pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #43a047;
+    display: inline-block;
+    flex-shrink: 0;
+    animation: whmPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes whmPulse {
+    0%, 100% { opacity: 1;   transform: scale(1); }
+    50%       { opacity: .4; transform: scale(1.6); }
+}
+
+.whm-tagline {
+    font-size: 12px;
+    color: #555;
+    margin: 0 0 5px;
+    font-weight: 500;
+}
+
+.whm-bio {
+    font-size: 11.5px;
+    color: #888;
+    margin: 0;
+    line-height: 1.6;
+}
+
+/* ─── Skills & Services ───────────────────────────────────────────────────── */
+
+.whm-section-title {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: #aaa;
+    margin: 0 0 8px;
+    padding: 0;
+}
+
+.whm-col-mid .whm-section-title + .whm-section-title,
+.whm-col-mid .whm-chips + .whm-section-title {
+    margin-top: 12px;
+}
+
+.whm-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 4px;
+}
+
+.whm-chip {
+    background: #e3f2fd;
+    color: #0d47a1;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    line-height: 1.4;
+}
+
+.whm-services {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.whm-services li {
+    font-size: 12px;
+    color: #444;
+    padding: 3px 0;
+    line-height: 1.4;
+}
+
+.whm-services li::before {
+    content: '\2713\00a0';
+    color: #43a047;
+    font-weight: 700;
+}
+
+/* ─── Contact Buttons ─────────────────────────────────────────────────────── */
+
+.whm-btn {
+    display: block;
+    text-align: center;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none !important;
+    cursor: pointer;
+    border: none;
+    margin-bottom: 7px;
+    transition: opacity .15s, transform .1s;
+    line-height: 1.4;
+}
+
+.whm-btn:last-child {
+    margin-bottom: 0;
+}
+
+.whm-btn:hover {
+    opacity: .85;
+    transform: translateY(-1px);
+}
+
+.whm-btn:active {
+    transform: translateY(0);
+}
+
+.whm-btn-solid {
+    background: linear-gradient(135deg, #1565c0 0%, #7b1fa2 100%);
+    color: #fff !important;
+    box-shadow: 0 2px 8px rgba(21,101,192,.3);
+}
+
+.whm-btn-ghost {
+    background: transparent;
+    color: rgba(255,255,255,.9) !important;
+    border: 1.5px solid rgba(255,255,255,.55);
+}
+
+.whm-btn-ghost:hover {
+    background: rgba(255,255,255,.12);
+    opacity: 1;
+}
+
+/* ─── Admin Notice ────────────────────────────────────────────────────────── */
+
+.whm-notice {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: linear-gradient(135deg, #1565c0 0%, #7b1fa2 100%);
+    color: #fff;
+    border: none !important;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 16px 20px 0 2px;
+    box-shadow: 0 4px 16px rgba(21,101,192,.25);
+}
+
+.whm-notice .whm-notice-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.2);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.whm-notice-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.whm-notice-body strong {
+    display: block;
+    font-size: 13px;
+    line-height: 1.3;
+}
+
+.whm-notice-tagline {
+    display: block;
+    font-size: 11.5px;
+    opacity: .85;
+    margin-top: 2px;
+}
+
+.whm-notice-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.whm-notice .whm-btn {
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* ─── Admin Bar ───────────────────────────────────────────────────────────── */
+
+#wpadminbar .whm-ab-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #69f0ae;
+    margin-right: 5px;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+    animation: whmPulse 1.8s ease-in-out infinite;
+}
+
+#wpadminbar #wp-admin-bar-whm-hire > .ab-item {
+    color: #69f0ae !important;
+    font-weight: 600;
+}
+
+/* ─── Responsive ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+    .whm-notice {
+        flex-wrap: wrap;
+    }
+    .whm-notice-actions {
+        width: 100%;
+        margin-top: 10px;
+    }
+    .whm-card {
+        flex-direction: column;
+    }
+}
